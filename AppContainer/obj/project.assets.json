@@ -9388,19 +9388,24 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\WIN11\\.nuget\\packages\\": {}
+    "C:\\Users\\PC\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\Users\\WIN11\\Documents\\repos\\snp\\AppContainer\\AppContainer.csproj",
+      "projectUniqueName": "C:\\Users\\PC\\Documents\\appent\\AppContainer\\AppContainer.csproj",
       "projectName": "AppContainer",
-      "projectPath": "C:\\Users\\WIN11\\Documents\\repos\\snp\\AppContainer\\AppContainer.csproj",
-      "packagesPath": "C:\\Users\\WIN11\\.nuget\\packages\\",
-      "outputPath": "C:\\Users\\WIN11\\Documents\\repos\\snp\\AppContainer\\obj\\",
+      "projectPath": "C:\\Users\\PC\\Documents\\appent\\AppContainer\\AppContainer.csproj",
+      "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
+      "outputPath": "C:\\Users\\PC\\Documents\\appent\\AppContainer\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\WIN11\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Users\\PC\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
         "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
@@ -9408,18 +9413,17 @@
       ],
       "sources": {
         "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
-        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net8.0": {
           "targetAlias": "net8.0",
           "projectReferences": {
-            "C:\\Users\\WIN11\\Documents\\repos\\snp\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
-              "projectPath": "C:\\Users\\WIN11\\Documents\\repos\\snp\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
+            "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
+              "projectPath": "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
             },
-            "C:\\Users\\WIN11\\Documents\\repos\\snp\\Modules\\SnpModule\\Snp.Api\\Snp.Api.csproj": {
-              "projectPath": "C:\\Users\\WIN11\\Documents\\repos\\snp\\Modules\\SnpModule\\Snp.Api\\Snp.Api.csproj"
+            "C:\\Users\\PC\\Documents\\appent\\Modules\\SnpModule\\Snp.Api\\Snp.Api.csproj": {
+              "projectPath": "C:\\Users\\PC\\Documents\\appent\\Modules\\SnpModule\\Snp.Api\\Snp.Api.csproj"
             }
           }
         }
@@ -9433,7 +9437,8 @@
         "enableAudit": "true",
         "auditLevel": "low",
         "auditMode": "direct"
-      }
+      },
+      "SdkAnalysisLevel": "10.0.100"
     },
     "frameworks": {
       "net8.0": {
@@ -9483,6 +9488,24 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
+        "downloadDependencies": [
+          {
+            "name": "Microsoft.AspNetCore.App.Ref",
+            "version": "[8.0.22, 8.0.22]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Host.win-x64",
+            "version": "[8.0.22, 8.0.22]"
+          },
+          {
+            "name": "Microsoft.NETCore.App.Ref",
+            "version": "[8.0.22, 8.0.22]"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App.Ref",
+            "version": "[8.0.22, 8.0.22]"
+          }
+        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"
@@ -9491,7 +9514,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\8.0.400/PortableRuntimeIdentifierGraph.json"
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.100/PortableRuntimeIdentifierGraph.json"
       }
     }
   }
