@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <UserSecretsId>9cbc00c2-d8fa-41ed-8d90-44718a714330</UserSecretsId>
     <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
     <DockerComposeProjectPath>..\docker-compose.dcproj</DockerComposeProjectPath>
@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Infrastructure\Infrastructure\Start.Infrastructure.csproj" />
     <ProjectReference Include="..\Modules\SnpModule\Snp.Api\Snp.Api.csproj" />
+    <ProjectReference Include="..\Modules\Accounting\Accounting.Api\Accounting.Api.csproj" />
   </ItemGroup>
 
 </Project>

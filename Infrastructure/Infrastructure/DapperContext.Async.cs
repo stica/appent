@@ -76,6 +76,17 @@ namespace Start.Infrastructure
         }
 
         /// <summary>
+        /// Execute query.
+        /// </summary>
+        /// <param name="query">The SQL query to execute.</param>
+        /// <param name="parameters">The parameters for the query.</param>
+        /// <returns>Numbers of rows affected</returns>
+        public async Task<int> ExecuteAsync(string query, object parameters = null)
+        {
+            return await _dbConnection.ExecuteAsync(query, parameters);
+        }
+
+        /// <summary>
         /// Executes a query and returns the first result or the default value if no result is found.
         /// </summary>
         /// <typeparam name="T">The type of the entity to return.</typeparam>

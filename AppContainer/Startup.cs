@@ -11,6 +11,8 @@ using Snp.Domain.Managers.Snp;
 using StackExchange.Redis;
 using Start.Common.Classes;
 using Start.Infrastructure.Entites;
+using Accounting.Api;
+using Accounting.Domain.Managers;
 
 namespace AppContainer
 {
@@ -29,6 +31,8 @@ namespace AppContainer
             services.AddSingleton(_configuration);
             services.AddSingleton<CustomConfigurationProvider>();
             services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect("redis, abortConnect=false"));
+
+            // SNP Module
             services.AddSingleton<ISnpManager, SnpManager>();
             services.AddSingleton<SnpCacheService>();
             services.AddGraphQLServer()
@@ -36,6 +40,13 @@ namespace AppContainer
                     .AddMutationType<Mutation>()
                     .AddFiltering()
                     .AddSorting();
+
+            // Accounting Module - Managers
+            services.AddSingleton<IAuthManager, AuthManager>();
+            services.AddSingleton<IInvoiceManager, InvoiceManager>();
+            services.AddSingleton<IKontoManager, KontoManager>();
+            services.AddSingleton<IKufManager, KufManager>();
+            services.AddSingleton<ISupplierManager, SupplierManager>();
 
             services.AddAuthorization();
             services.AddControllers();
@@ -45,14 +56,20 @@ namespace AppContainer
             services.AddCors(options =>
             {
                 options.AddPolicy("AllowSpecificOrigin",
-                    builder => builder.WithOrigins("http://localhost:4200")
+                    builder => builder.WithOrigins(
+                                          "http://localhost:4200",
+                                          "http://localhost:8100",  // Ionic dev server
+                                          "capacitor://localhost",   // Capacitor iOS
+                                          "ionic://localhost")       // Capacitor Android
                                       .AllowAnyHeader()
-                                      .AllowAnyMethod());
+                                      .AllowAnyMethod()
+                                      .AllowCredentials());
             });
 
             var mapper = new MapperConfiguration(cfg =>
             {
                 cfg.SnpModuleMaps();
+                cfg.AccountingModuleMaps();
             }).CreateMapper();
 
             services.AddSingleton(mapper);
@@ -69,6 +86,7 @@ namespace AppContainer
             app.UseEndpoints(endpoints =>
             {
                 endpoints.MapGraphQL();
+                endpoints.MapControllers();
             });
         }
     }
