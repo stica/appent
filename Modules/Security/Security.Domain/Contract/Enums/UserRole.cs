@@ -1,4 +1,4 @@
-namespace Accounting.Domain.Contract.Enums
+namespace Security.Domain.Contract.Enums
 {
     public enum UserRole
     {

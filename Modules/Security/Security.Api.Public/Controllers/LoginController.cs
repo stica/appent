@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Security.Api.Public.Contract.Requests;
 using Security.Api.Public.Contract.Responses;
@@ -45,7 +45,7 @@ namespace Security.Api.Public.Controllers
                 };
 
                 bool isPasswordValid = _securityManager.VarifyUserCredentials(command);
-                
+
                 if (!isPasswordValid)
                 {
                     return Unauthorized("Password do not match.");
@@ -70,6 +70,41 @@ namespace Security.Api.Public.Controllers
             catch (Exception exception)
             {
                 return BadRequest(exception.Message);
+            }
+        }
+
+        [AllowAnonymous]
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+        {
+            if (string.IsNullOrEmpty(request.Username) ||
+                string.IsNullOrEmpty(request.Email) ||
+                string.IsNullOrEmpty(request.Password))
+            {
+                return BadRequest("Username, Email, and Password are required.");
+            }
+
+            try
+            {
+                var command = new RegisterUserCommand
+                {
+                    Username = request.Username,
+                    Email = request.Email,
+                    Password = request.Password,
+                    CompanyName = request.CompanyName,
+                    JibPib = request.JibPib
+                };
+
+                var userId = await _securityManager.RegisterAsync(command);
+                return Ok(new { UserId = userId });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, ex.Message);
             }
         }
 

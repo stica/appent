@@ -25,5 +25,7 @@ namespace Security.Domain.Managers
         LoginSession GetAccessToken(string refreshToken, string ipAddess);
 
         List<Policy> GetUserPolicies(int userId);
+
+        Task<int> RegisterAsync(RegisterUserCommand command);
     }
 }

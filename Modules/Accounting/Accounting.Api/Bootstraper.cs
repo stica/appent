@@ -1,4 +1,3 @@
-using Accounting.Api.Contract.Requests;
 using Accounting.Api.Contract.Responses;
 using Accounting.Domain.Contract.Views;
 using AutoMapper;
@@ -9,10 +8,6 @@ namespace Accounting.Api
     {
         public static void AccountingModuleMaps(this IMapperConfigurationExpression cfg)
         {
-            // User mappings
-            cfg.CreateMap<UserView, UserResponse>()
-                .ForMember(dest => dest.Role, opt => opt.MapFrom(src => src.Role.ToString()));
-
             // Invoice mappings
             cfg.CreateMap<InvoiceView, InvoiceResponse>()
                 .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status.ToString()));

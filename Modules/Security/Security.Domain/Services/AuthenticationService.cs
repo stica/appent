@@ -16,9 +16,13 @@ namespace Security.Domain.Services
         {
             var session = _securityManager.GetLoginSessionAnonymous(token);
 
-            //check session ip address and if not the same log user out
+            if (session == null)
+                return false;
 
-            return session != null;
+            if (session.IpAddress != ipAddress)
+                return false;
+
+            return true;
         }
     }
 }

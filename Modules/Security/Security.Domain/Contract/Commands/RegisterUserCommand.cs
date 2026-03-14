@@ -1,13 +1,11 @@
-namespace Accounting.Api.Contract.Responses
+namespace Security.Domain.Contract.Commands
 {
-    public class UserResponse
+    public class RegisterUserCommand
     {
-        public int Id { get; set; }
         public string Username { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
         public string CompanyName { get; set; } = string.Empty;
         public string JibPib { get; set; } = string.Empty;
-        public string Role { get; set; } = string.Empty;
-        public DateTime CreatedAt { get; set; }
     }
 }

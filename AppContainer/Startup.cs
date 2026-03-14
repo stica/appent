@@ -1,18 +1,18 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Snp.Api;
-using Snp.Api.GraphQL.Mutations;
-using Snp.Api.GraphQL.Queries;
-using Snp.Api.SnpCache;
-using Snp.Domain.Managers.Snp;
 using StackExchange.Redis;
 using Start.Common.Classes;
 using Start.Infrastructure.Entites;
 using Accounting.Api;
 using Accounting.Domain.Managers;
+using Security.Api;
+using Start.Infrastructure.Middlewares;
+using Microsoft.AspNetCore.Authorization;
+using Start.Infrastructure.Interfaces;
+using Microsoft.AspNetCore.Authentication;
 
 namespace AppContainer
 {
@@ -26,28 +26,15 @@ namespace AppContainer
 
         public void ConfigureServices(IServiceCollection services)
         {
-            //var appSettings = _configuration.GetSection("AppSettings").Get<AppSettings>();
-            //services.AddSingleton(appSettings);
             services.AddSingleton(_configuration);
             services.AddSingleton<CustomConfigurationProvider>();
             services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect("redis, abortConnect=false"));
 
-            // SNP Module
-            services.AddSingleton<ISnpManager, SnpManager>();
-            services.AddSingleton<SnpCacheService>();
-            services.AddGraphQLServer()
-                    .AddQueryType<Query>()
-                    .AddMutationType<Mutation>()
-                    .AddFiltering()
-                    .AddSorting();
-
             // Accounting Module - Managers
-            services.AddSingleton<IAuthManager, AuthManager>();
             services.AddSingleton<IInvoiceManager, InvoiceManager>();
             services.AddSingleton<IKontoManager, KontoManager>();
             services.AddSingleton<IKufManager, KufManager>();
             services.AddSingleton<ISupplierManager, SupplierManager>();
-
             services.AddAuthorization();
             services.AddControllers();
 
@@ -68,7 +55,7 @@ namespace AppContainer
 
             var mapper = new MapperConfiguration(cfg =>
             {
-                cfg.SnpModuleMaps();
+                cfg.SecurityModuleMaps();
                 cfg.AccountingModuleMaps();
             }).CreateMapper();
 
@@ -81,11 +68,10 @@ namespace AppContainer
             app.UseRouting();
             app.UseHttpsRedirection();
             //app.UseMiddleware<JwtAuthorizationMiddleware>();
-            app.UseAuthorization();
             app.UseAuthentication();
+            app.UseAuthorization();
             app.UseEndpoints(endpoints =>
             {
-                endpoints.MapGraphQL();
                 endpoints.MapControllers();
             });
         }

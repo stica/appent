@@ -27,45 +27,24 @@ namespace Accounting.Api.Controllers
             _mapper = mapper;
         }
 
+        [AllowAnonymous]
         [HttpPost("upload")]
-        public async Task<IActionResult> UploadInvoiceImage([FromQuery] int userId, [FromBody] UploadRequest request)
+        public async Task<IActionResult> UploadAndParseInvoice([FromBody] UploadRequest request)
         {
             try
             {
-                var uploadId = await _invoiceManager.UploadInvoiceImageAsync(userId, request.Image);
-
-                var response = new UploadResponse
-                {
-                    UploadId = uploadId,
-                    Message = "Invoice image uploaded successfully"
-                };
-
-                return Ok(response);
-            }
-            catch (Exception ex)
-            {
-                return BadRequest(ex.Message);
-            }
-        }
-
-        [HttpGet("parse/{uploadId}")]
-        public async Task<IActionResult> ParseUploadedInvoice(string uploadId)
-        {
-            try
-            {
-                var invoice = await _invoiceManager.ParseUploadedInvoiceAsync(uploadId);
-
-                if (invoice == null)
-                {
-                    return NotFound($"Upload with ID {uploadId} not found.");
-                }
-
+                var userId = 1;
+                var invoice = await _invoiceManager.UploadAndParseInvoiceAsync(userId, request.Image);
                 var response = _mapper.Map<InvoiceResponse>(invoice);
                 return Ok(response);
             }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { Error = ex.Message });
+            }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                return BadRequest(new { Error = "Failed to process invoice.", Details = ex.Message });
             }
         }
 

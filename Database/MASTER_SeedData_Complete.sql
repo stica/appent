@@ -44,13 +44,13 @@ GO
 
 -- Test User (admin/admin123)
 -- Password: admin123
--- Hash: $2a$11$7vKZ8vK5x5xJXxJxJxJxJe3K8K8K8K8K8K8K8K8K8K8K8K8K8K8K
+-- Hash: $2a$11$Dukw9krKT8xDdx30WPEpxOWrYZDq.guD/kKBVxQXrwKFwidyDgqly
 IF NOT EXISTS (SELECT * FROM [SecurityManagement].[User] WHERE UserName = 'admin')
 BEGIN
     INSERT INTO [SecurityManagement].[User]
     ([FirstName], [LastName], [UserName], [Password], [PhoneNumber], [IsConfirmed], [IsAdmin], [IsEnabled], [DateCreated])
     VALUES
-    ('Admin', 'User', 'admin', '$2a$11$7vKZ8vK5x5xJXxJxJxJxJe3K8K8K8K8K8K8K8K8K8K8K8K8K8K8K', '+38761000000', 1, 1, 1, GETUTCDATE())
+    ('Admin', 'User', 'admin', '$2a$11$Dukw9krKT8xDdx30WPEpxOWrYZDq.guD/kKBVxQXrwKFwidyDgqly', '+38761000000', 1, 1, 1, GETUTCDATE())
 END
 GO
 
@@ -120,7 +120,13 @@ GO
 IF NOT EXISTS (SELECT * FROM [accounting].[User] WHERE Username = 'admin')
 BEGIN
     INSERT INTO [accounting].[User] ([Username], [Email], [PasswordHash], [CompanyName], [JibPib], [Role])
-    VALUES ('admin', '[email protected]', '$2a$11$7vKZ8vK5x5xJXxJxJxJxJe3K8K8K8K8K8K8K8K8K8K8K8K8K8K8K', 'Test Company d.o.o.', '123456789', 1)
+    VALUES ('admin', '[email protected]', '$2a$11$Dukw9krKT8xDdx30WPEpxOWrYZDq.guD/kKBVxQXrwKFwidyDgqly', 'Test Company d.o.o.', '123456789', 1)
+END
+ELSE
+BEGIN
+    UPDATE [accounting].[User]
+    SET [PasswordHash] = '$2a$11$Dukw9krKT8xDdx30WPEpxOWrYZDq.guD/kKBVxQXrwKFwidyDgqly'
+    WHERE Username = 'admin'
 END
 GO
 

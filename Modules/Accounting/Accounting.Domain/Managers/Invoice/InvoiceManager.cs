@@ -2,6 +2,10 @@ using Accounting.Domain.Contract.Commands;
 using Accounting.Domain.Contract.Entities;
 using Accounting.Domain.Contract.Enums;
 using Accounting.Domain.Contract.Views;
+using Azure;
+using Azure.AI.FormRecognizer.DocumentAnalysis;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Configuration;
 using Start;
 using Start.Common.Classes;
 using Start.Infrastructure.Entites;
@@ -10,8 +14,15 @@ namespace Accounting.Domain.Managers
 {
     public class InvoiceManager : BaseManager, IInvoiceManager
     {
-        public InvoiceManager(CustomConfigurationProvider appSettings) : base(appSettings)
+        private readonly IConfiguration _configuration;
+        private readonly string _uploadPath;
+
+        public InvoiceManager(CustomConfigurationProvider appSettings, IConfiguration configuration) : base(appSettings)
         {
+            _configuration = configuration;
+            _uploadPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Uploads");
+            if (!Directory.Exists(_uploadPath))
+                Directory.CreateDirectory(_uploadPath);
         }
 
         public async Task<int> CreateInvoiceAsync(CreateInvoiceCommand command)
@@ -331,41 +342,282 @@ namespace Accounting.Domain.Managers
         {
             return await ExecuteWithResultAsync<string>(async (ctx) =>
             {
-                // Generate unique upload ID
                 var uploadId = Guid.NewGuid().ToString();
 
-                // TODO: Save image to file storage (Azure Blob, AWS S3, or local filesystem)
-                // For now, we'll just return the upload ID
-                // In production, you would save the base64 image and store the path
+                var imageBytes = Convert.FromBase64String(base64Image);
+                var extension = DetectFileExtension(imageBytes);
+                var filePath = Path.Combine(_uploadPath, $"{uploadId}{extension}");
+                await File.WriteAllBytesAsync(filePath, imageBytes);
 
                 return uploadId;
             }, MethodInfo.Create(nameof(UploadInvoiceImageAsync), new { userId }));
         }
 
+        private static string DetectFileExtension(byte[] fileBytes)
+        {
+            if (fileBytes.Length < 4)
+                return ".bin";
+
+            // PDF: %PDF
+            if (fileBytes[0] == 0x25 && fileBytes[1] == 0x50 && fileBytes[2] == 0x44 && fileBytes[3] == 0x46)
+                return ".pdf";
+
+            // JPEG: FF D8 FF
+            if (fileBytes[0] == 0xFF && fileBytes[1] == 0xD8 && fileBytes[2] == 0xFF)
+                return ".jpg";
+
+            // PNG: 89 50 4E 47
+            if (fileBytes[0] == 0x89 && fileBytes[1] == 0x50 && fileBytes[2] == 0x4E && fileBytes[3] == 0x47)
+                return ".png";
+
+            // BMP: 42 4D
+            if (fileBytes[0] == 0x42 && fileBytes[1] == 0x4D)
+                return ".bmp";
+
+            // TIFF: 49 49 2A 00 (little-endian) or 4D 4D 00 2A (big-endian)
+            if ((fileBytes[0] == 0x49 && fileBytes[1] == 0x49 && fileBytes[2] == 0x2A && fileBytes[3] == 0x00) ||
+                (fileBytes[0] == 0x4D && fileBytes[1] == 0x4D && fileBytes[2] == 0x00 && fileBytes[3] == 0x2A))
+                return ".tiff";
+
+            return ".bin";
+        }
+
         public async Task<InvoiceView?> ParseUploadedInvoiceAsync(string uploadId)
         {
-            return await ExecuteWithResultAsync<InvoiceView?>(async (ctx) =>
-            {
-                // TODO: Implement OCR parsing logic
-                // This would use Tesseract.NET or Azure Computer Vision API
-                // to extract invoice data from the uploaded image
+            // Find the uploaded file (any supported extension)
+            var filePath = Directory.GetFiles(_uploadPath, $"{uploadId}.*").FirstOrDefault();
+            if (filePath == null || !File.Exists(filePath))
+                return null;
 
-                // For now, return a mock invoice structure
-                return new InvoiceView
+            var endpoint = _configuration.GetSection("AzureFormRecognizer:Endpoint").Value;
+            var apiKey = _configuration.GetSection("AzureFormRecognizer:ApiKey").Value;
+
+            if (string.IsNullOrEmpty(endpoint) || string.IsNullOrEmpty(apiKey))
+                throw new InvalidOperationException("Azure Form Recognizer configuration is missing.");
+
+            var client = new DocumentAnalysisClient(new Uri(endpoint), new AzureKeyCredential(apiKey));
+
+            using var fileStream = File.OpenRead(filePath);
+            try
+            {
+            var operation = await client.AnalyzeDocumentAsync(WaitUntil.Completed, "prebuilt-invoice", fileStream);
+
+
+            var result = operation.Value;
+
+            var invoice = new InvoiceView
+            {
+                UploadId = uploadId,
+                Supplier = new SupplierView(),
+                Customer = new CustomerView(),
+                Dates = new InvoiceDatesView(),
+                LineItems = new List<LineItemView>(),
+                Totals = new InvoiceTotalsView(),
+                Status = InvoiceStatus.Draft
+            };
+
+            foreach (var doc in result.Documents)
+            {
+                // --- Supplier (Vendor) ---
+                if (doc.Fields.TryGetValue("VendorName", out var vendorName))
+                    invoice.Supplier.Name = vendorName.Content ?? string.Empty;
+
+                if (doc.Fields.TryGetValue("VendorTaxId", out var vendorTaxId))
+                    invoice.Supplier.JibPib = vendorTaxId.Content ?? string.Empty;
+
+                if (doc.Fields.TryGetValue("VendorAddress", out var vendorAddress))
                 {
-                    UploadId = uploadId,
-                    Supplier = new SupplierView(),
-                    Customer = new CustomerView(),
-                    Dates = new InvoiceDatesView
+                    if (vendorAddress.FieldType == DocumentFieldType.Address && vendorAddress.Value.AsAddress() is var addr)
                     {
-                        IssueDate = DateTime.UtcNow,
-                        BookingDate = DateTime.UtcNow
-                    },
-                    LineItems = new List<LineItemView>(),
-                    Totals = new InvoiceTotalsView(),
-                    Status = InvoiceStatus.Draft
-                };
-            }, MethodInfo.Create(nameof(ParseUploadedInvoiceAsync), new { uploadId }));
+                        invoice.Supplier.Address = addr.StreetAddress ?? vendorAddress.Content ?? string.Empty;
+                        invoice.Supplier.City = addr.City ?? string.Empty;
+                        invoice.Supplier.Country = addr.CountryRegion ?? string.Empty;
+                    }
+                    else
+                    {
+                        invoice.Supplier.Address = vendorAddress.Content ?? string.Empty;
+                    }
+                }
+
+                if (doc.Fields.TryGetValue("VendorAddressRecipient", out var vendorAddrRecipient))
+                {
+                    if (string.IsNullOrEmpty(invoice.Supplier.Name))
+                        invoice.Supplier.Name = vendorAddrRecipient.Content ?? string.Empty;
+                }
+
+                // --- Customer ---
+                if (doc.Fields.TryGetValue("CustomerName", out var customerName))
+                    invoice.Customer.Name = customerName.Content ?? string.Empty;
+
+                if (doc.Fields.TryGetValue("CustomerId", out var customerId))
+                    invoice.Customer.JibPib = customerId.Content ?? string.Empty;
+
+                if (doc.Fields.TryGetValue("CustomerTaxId", out var customerTaxId))
+                {
+                    if (string.IsNullOrEmpty(invoice.Customer.JibPib))
+                        invoice.Customer.JibPib = customerTaxId.Content ?? string.Empty;
+                }
+
+                if (doc.Fields.TryGetValue("CustomerAddress", out var customerAddress))
+                {
+                    if (customerAddress.FieldType == DocumentFieldType.Address && customerAddress.Value.AsAddress() is var custAddr)
+                    {
+                        invoice.Customer.Address = custAddr.StreetAddress ?? customerAddress.Content ?? string.Empty;
+                        invoice.Customer.City = custAddr.City ?? string.Empty;
+                        invoice.Customer.Country = custAddr.CountryRegion ?? string.Empty;
+                    }
+                    else
+                    {
+                        invoice.Customer.Address = customerAddress.Content ?? string.Empty;
+                    }
+                }
+
+                if (doc.Fields.TryGetValue("CustomerAddressRecipient", out var custAddrRecipient))
+                {
+                    if (string.IsNullOrEmpty(invoice.Customer.Name))
+                        invoice.Customer.Name = custAddrRecipient.Content ?? string.Empty;
+                }
+
+                // --- Dates ---
+                if (doc.Fields.TryGetValue("InvoiceDate", out var invoiceDate) && invoiceDate.FieldType == DocumentFieldType.Date)
+                    invoice.Dates.IssueDate = invoiceDate.Value.AsDate().DateTime;
+
+                if (doc.Fields.TryGetValue("DueDate", out var dueDate) && dueDate.FieldType == DocumentFieldType.Date)
+                    invoice.Dates.DueDate = dueDate.Value.AsDate().DateTime;
+
+                // BookingDate defaults to IssueDate (can be changed by user later)
+                invoice.Dates.BookingDate = invoice.Dates.IssueDate;
+
+                // --- Totals ---
+                if (doc.Fields.TryGetValue("SubTotal", out var subTotal) && subTotal.FieldType == DocumentFieldType.Currency)
+                    invoice.Totals.Subtotal = (decimal)subTotal.Value.AsCurrency().Amount;
+
+                if (doc.Fields.TryGetValue("TotalTax", out var totalTax) && totalTax.FieldType == DocumentFieldType.Currency)
+                    invoice.Totals.VatTotal = (decimal)totalTax.Value.AsCurrency().Amount;
+
+                if (doc.Fields.TryGetValue("InvoiceTotal", out var invoiceTotal) && invoiceTotal.FieldType == DocumentFieldType.Currency)
+                    invoice.Totals.Total = (decimal)invoiceTotal.Value.AsCurrency().Amount;
+
+                // If subtotal is missing, calculate from total - vat
+                if (invoice.Totals.Subtotal == 0 && invoice.Totals.Total > 0)
+                    invoice.Totals.Subtotal = invoice.Totals.Total - invoice.Totals.VatTotal;
+
+                // --- Line Items ---
+                if (doc.Fields.TryGetValue("Items", out var itemsField) && itemsField.FieldType == DocumentFieldType.List)
+                {
+                    foreach (var itemField in itemsField.Value.AsList())
+                    {
+                        if (itemField.FieldType != DocumentFieldType.Dictionary)
+                            continue;
+
+                        var item = itemField.Value.AsDictionary();
+                        var lineItem = new LineItemView
+                        {
+                            Konto = new KontoView(),
+                            Description = string.Empty
+                        };
+
+                        if (item.TryGetValue("Description", out var desc))
+                            lineItem.Description = desc.Content ?? string.Empty;
+
+                        if (item.TryGetValue("ProductCode", out var productCode))
+                        {
+                            lineItem.Konto.Code = productCode.Content ?? string.Empty;
+                        }
+
+                        if (item.TryGetValue("Amount", out var amount) && amount.FieldType == DocumentFieldType.Currency)
+                            lineItem.Amount = (decimal)amount.Value.AsCurrency().Amount;
+
+                        if (item.TryGetValue("Tax", out var tax) && tax.FieldType == DocumentFieldType.Currency)
+                        {
+                            lineItem.VatAmount = (decimal)tax.Value.AsCurrency().Amount;
+                        }
+                        else if (item.TryGetValue("TaxRate", out var taxRate))
+                        {
+                            // If we have tax rate but not tax amount, calculate it
+                            var content = taxRate.Content?.Replace("%", "").Trim();
+                            if (decimal.TryParse(content, System.Globalization.NumberStyles.Any,
+                                System.Globalization.CultureInfo.InvariantCulture, out var rate))
+                            {
+                                lineItem.Vat = rate;
+                                lineItem.VatAmount = lineItem.Amount * rate / 100;
+                            }
+                        }
+
+                        // Total per line item
+                        lineItem.Total = lineItem.Amount + lineItem.VatAmount;
+
+                        if (item.TryGetValue("Quantity", out var qty) && item.TryGetValue("UnitPrice", out var unitPrice))
+                        {
+                            // Quantity and UnitPrice available for reference
+                            // Amount should already be Quantity * UnitPrice
+                        }
+
+                        invoice.LineItems.Add(lineItem);
+                    }
+                }
+            }
+
+            return invoice;
+            }
+                catch(Exception ex)
+            {
+                var b = ex;
+                throw;
+            }
+        }
+
+        public async Task<InvoiceView> UploadAndParseInvoiceAsync(int userId, string base64Image)
+        {
+            // 1. Save the file
+            var uploadId = await UploadInvoiceImageAsync(userId, base64Image);
+
+            // 2. Parse with Azure Form Recognizer
+            var parsed = await ParseUploadedInvoiceAsync(uploadId);
+            if (parsed == null)
+                throw new InvalidOperationException("Failed to parse the uploaded invoice. The file may be corrupt or unreadable.");
+
+            // 3. Save parsed invoice to database
+            var command = new CreateInvoiceCommand
+            {
+                UserId = userId,
+                UploadId = uploadId,
+                SupplierJibPib = parsed.Supplier.JibPib,
+                SupplierName = parsed.Supplier.Name,
+                SupplierAddress = parsed.Supplier.Address,
+                SupplierCity = parsed.Supplier.City,
+                SupplierCountry = parsed.Supplier.Country,
+                CustomerJibPib = parsed.Customer.JibPib,
+                CustomerName = parsed.Customer.Name,
+                CustomerAddress = parsed.Customer.Address,
+                CustomerCity = parsed.Customer.City,
+                CustomerCountry = parsed.Customer.Country,
+                IssueDate = parsed.Dates.IssueDate,
+                BookingDate = parsed.Dates.BookingDate,
+                DueDate = parsed.Dates.DueDate,
+                Subtotal = parsed.Totals.Subtotal,
+                VatTotal = parsed.Totals.VatTotal,
+                Total = parsed.Totals.Total,
+                Status = InvoiceStatus.Draft,
+                LineItems = parsed.LineItems.Select(li => new LineItemCommand
+                {
+                    KontoCode = li.Konto.Code,
+                    Description = li.Description,
+                    Amount = li.Amount,
+                    Vat = li.Vat,
+                    VatAmount = li.VatAmount,
+                    Total = li.Total
+                }).ToList()
+            };
+
+            var invoiceId = await CreateInvoiceAsync(command);
+
+            // 4. Return the full invoice from database
+            var savedInvoice = await GetInvoiceByIdAsync(invoiceId);
+            if (savedInvoice == null)
+                throw new InvalidOperationException("Invoice was created but could not be retrieved.");
+
+            return savedInvoice;
         }
     }
 }

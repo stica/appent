@@ -157,6 +157,34 @@ namespace Security.Domain.Managers
             }, MethodInfo.Create("GetUser"));
         }
 
+        public async Task<int> RegisterAsync(RegisterUserCommand command)
+        {
+            return await ExecuteInTransactionWithResultAsync<int>(async (ctx) =>
+            {
+                var existingUser = await ctx.QueryFirstOrDefaultAsync<User>(
+                    "SELECT * FROM [SecurityManagement].[User] WHERE UserName = @UserName",
+                    new { UserName = command.Username });
+
+                if (existingUser != null)
+                    throw new ArgumentException("Username already exists");
+
+                string passwordHash = HashGenerator.GenerateHash(command.Password);
+
+                var user = new User
+                {
+                    UserName = command.Username,
+                    Password = passwordHash,
+                    IsAdmin = false,
+                    IsConfirmed = false,
+                    DateCreated = DateTime.UtcNow,
+                    IsEnabled = true
+                };
+
+                var userId = await ctx.InsertAsync(user);
+                return (int)userId;
+            }, MethodInfo.Create(nameof(RegisterAsync), command));
+        }
+
         public List<Policy> GetUserPolicies(int userId)  
         {
         return ExecuteWithResult(ctx =>

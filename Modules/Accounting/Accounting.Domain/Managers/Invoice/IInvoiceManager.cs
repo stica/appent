@@ -12,5 +12,6 @@ namespace Accounting.Domain.Managers
         Task<(List<InvoiceView> Items, int Total)> GetInvoicesAsync(int userId, int page, int size, string? status = null);
         Task<string> UploadInvoiceImageAsync(int userId, string base64Image);
         Task<InvoiceView?> ParseUploadedInvoiceAsync(string uploadId);
+        Task<InvoiceView> UploadAndParseInvoiceAsync(int userId, string base64Image);
     }
 }
