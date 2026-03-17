@@ -1,2 +1,3 @@
-﻿Create Schema [snp]
-Authorization [dbo];
+﻿CREATE SCHEMA [snp]
+    AUTHORIZATION [dbo];
+

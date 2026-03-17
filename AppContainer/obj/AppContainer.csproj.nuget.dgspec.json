@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\PC\\Documents\\appent\\AppContainer\\AppContainer.csproj": {}
+    "C:\\Users\\PC\\Documents\\vrcAll\\appent\\AppContainer\\AppContainer.csproj": {}
   },
   "projects": {
-    "C:\\Users\\PC\\Documents\\appent\\AppContainer\\AppContainer.csproj": {
+    "C:\\Users\\PC\\Documents\\vrcAll\\appent\\AppContainer\\AppContainer.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\PC\\Documents\\appent\\AppContainer\\AppContainer.csproj",
+        "projectUniqueName": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\AppContainer\\AppContainer.csproj",
         "projectName": "AppContainer",
-        "projectPath": "C:\\Users\\PC\\Documents\\appent\\AppContainer\\AppContainer.csproj",
+        "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\AppContainer\\AppContainer.csproj",
         "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\PC\\Documents\\appent\\AppContainer\\obj\\",
+        "outputPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\AppContainer\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -32,11 +32,11 @@
           "net10.0": {
             "targetAlias": "net10.0",
             "projectReferences": {
-              "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
-                "projectPath": "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
+              "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
+                "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
               },
-              "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj": {
-                "projectPath": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj"
+              "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj": {
+                "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj"
               }
             }
           }
@@ -51,7 +51,7 @@
           "auditLevel": "low",
           "auditMode": "all"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net10.0": {
@@ -109,7 +109,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json",
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json",
           "packagesToPrune": {
             "Microsoft.AspNetCore": "(,10.0.32767]",
             "Microsoft.AspNetCore.Antiforgery": "(,10.0.32767]",
@@ -527,14 +527,14 @@
         }
       }
     },
-    "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
+    "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj",
+        "projectUniqueName": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj",
         "projectName": "Start.Infrastructure",
-        "projectPath": "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj",
+        "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj",
         "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\obj\\",
+        "outputPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -567,7 +567,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -618,18 +618,18 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj": {
+    "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj",
+        "projectUniqueName": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj",
         "projectName": "Accounting.Api",
-        "projectPath": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj",
+        "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Api\\Accounting.Api.csproj",
         "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Api\\obj\\",
+        "outputPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Api\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -650,11 +650,11 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
-                "projectPath": "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
+              "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
+                "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
               },
-              "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj": {
-                "projectPath": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj"
+              "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj": {
+                "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj"
               }
             }
           }
@@ -669,7 +669,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -712,18 +712,18 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj": {
+    "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj",
+        "projectUniqueName": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj",
         "projectName": "Accounting.Domain",
-        "projectPath": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj",
+        "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Domain\\Accounting.Domain.csproj",
         "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\PC\\Documents\\appent\\Modules\\Accounting\\Accounting.Domain\\obj\\",
+        "outputPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Modules\\Accounting\\Accounting.Domain\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -744,8 +744,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\PC\\Documents\\appent\\Start\\Start.Common.csproj": {
-                "projectPath": "C:\\Users\\PC\\Documents\\appent\\Start\\Start.Common.csproj"
+              "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Start\\Start.Common.csproj": {
+                "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Start\\Start.Common.csproj"
               }
             }
           }
@@ -760,7 +760,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -795,18 +795,18 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json"
         }
       }
     },
-    "C:\\Users\\PC\\Documents\\appent\\Start\\Start.Common.csproj": {
+    "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Start\\Start.Common.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\PC\\Documents\\appent\\Start\\Start.Common.csproj",
+        "projectUniqueName": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Start\\Start.Common.csproj",
         "projectName": "Start.Common",
-        "projectPath": "C:\\Users\\PC\\Documents\\appent\\Start\\Start.Common.csproj",
+        "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Start\\Start.Common.csproj",
         "packagesPath": "C:\\Users\\PC\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\PC\\Documents\\appent\\Start\\obj\\",
+        "outputPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Start\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
@@ -827,8 +827,8 @@
           "net8.0": {
             "targetAlias": "net8.0",
             "projectReferences": {
-              "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
-                "projectPath": "C:\\Users\\PC\\Documents\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
+              "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj": {
+                "projectPath": "C:\\Users\\PC\\Documents\\vrcAll\\appent\\Infrastructure\\Infrastructure\\Start.Infrastructure.csproj"
               }
             }
           }
@@ -843,7 +843,7 @@
           "auditLevel": "low",
           "auditMode": "direct"
         },
-        "SdkAnalysisLevel": "10.0.100"
+        "SdkAnalysisLevel": "10.0.200"
       },
       "frameworks": {
         "net8.0": {
@@ -870,7 +870,7 @@
               "privateAssets": "all"
             }
           },
-          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.102/PortableRuntimeIdentifierGraph.json"
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json"
         }
       }
     }

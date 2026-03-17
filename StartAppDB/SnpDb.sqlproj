@@ -61,10 +61,11 @@
     <Folder Include="Scripts" />
     <Folder Include="Tables\Snp" />
     <Folder Include="Tables\Snp\Tables" />
-  </ItemGroup>
-  <ItemGroup>
-    <Build Include="Tables\Snp\Tables\Customer.sql" />
-    <Build Include="Tables\Snp\Tables\Contact.sql" />
+    <Folder Include="SecurityManagement\" />
+    <Folder Include="SecurityManagement\Tables\" />
+    <Folder Include="accounting\" />
+    <Folder Include="accounting\Tables\" />
+    <Folder Include="Security\" />
   </ItemGroup>
   <ItemGroup>
     <RefactorLog Include="Snp.refactorlog" />
@@ -74,5 +75,19 @@
   </ItemGroup>
   <ItemGroup>
     <Build Include="Scripts\snp.sql" />
+    <Build Include="SecurityManagement\Tables\UserUserGroup.sql" />
+    <Build Include="SecurityManagement\Tables\UserGroupPolicy.sql" />
+    <Build Include="SecurityManagement\Tables\UserGroup.sql" />
+    <Build Include="SecurityManagement\Tables\Policy.sql" />
+    <Build Include="SecurityManagement\Tables\LoginSession.sql" />
+    <Build Include="SecurityManagement\Tables\User.sql" />
+    <Build Include="accounting\Tables\Invoice.sql" />
+    <Build Include="accounting\Tables\Konto.sql" />
+    <Build Include="accounting\Tables\Supplier.sql" />
+    <Build Include="accounting\Tables\User.sql" />
+    <Build Include="accounting\Tables\KufEntry.sql" />
+    <Build Include="accounting\Tables\LineItem.sql" />
+    <Build Include="Security\SecurityManagement.sql" />
+    <Build Include="Security\accounting.sql" />
   </ItemGroup>
 </Project>

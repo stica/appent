@@ -67,7 +67,7 @@ namespace AppContainer
             app.UseCors("AllowSpecificOrigin");
             app.UseRouting();
             app.UseHttpsRedirection();
-            //app.UseMiddleware<JwtAuthorizationMiddleware>();
+            app.UseMiddleware<JwtAuthorizationMiddleware>();
             app.UseAuthentication();
             app.UseAuthorization();
             app.UseEndpoints(endpoints =>
