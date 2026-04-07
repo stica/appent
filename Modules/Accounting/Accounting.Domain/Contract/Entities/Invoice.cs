@@ -12,6 +12,8 @@ namespace Accounting.Domain.Contract.Entities
 
         public int UserId { get; set; }
 
+        public int CompanyId { get; set; }
+
         public string? UploadId { get; set; }
 
         // Supplier Information

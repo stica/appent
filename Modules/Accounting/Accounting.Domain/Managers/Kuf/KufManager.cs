@@ -24,6 +24,8 @@ namespace Accounting.Domain.Managers
                 if (invoice == null)
                     throw new ArgumentException($"Invoice with ID {command.InvoiceId} not found");
 
+                ValidateCompanyAccess(invoice.CompanyId);
+
                 var kufEntry = new KufEntry
                 {
                     InvoiceId = command.InvoiceId,
@@ -51,6 +53,12 @@ namespace Accounting.Domain.Managers
         {
             return await ExecuteWithResultAsync<List<KufEntryView>>(async (ctx) =>
             {
+                var invoice = await ctx.GetAsync<Contract.Entities.Invoice>(invoiceId);
+                if (invoice == null)
+                    throw new ArgumentException($"Invoice with ID {invoiceId} not found");
+
+                ValidateCompanyAccess(invoice.CompanyId);
+
                 var query = "SELECT * FROM [accounting].[KufEntry] WHERE InvoiceId = @InvoiceId ORDER BY CreatedAt DESC";
                 var entries = await ctx.QueryAsync<KufEntry>(query, new { InvoiceId = invoiceId });
 

@@ -6,6 +6,7 @@ using Accounting.Api.Contract.Responses;
 using Accounting.Domain.Contract.Commands;
 using Accounting.Domain.Contract.Enums;
 using Start.Infrastructure;
+using Start.Infrastructure.Exceptions;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
@@ -38,6 +39,10 @@ namespace Accounting.Api.Controllers
                 var response = _mapper.Map<InvoiceResponse>(invoice);
                 return Ok(response);
             }
+            catch (UnauthorizedException ex)
+            {
+                return Unauthorized(new { Error = ex.Message });
+            }
             catch (InvalidOperationException ex)
             {
                 return BadRequest(new { Error = ex.Message });
@@ -69,6 +74,10 @@ namespace Accounting.Api.Controllers
 
                 return Ok(response);
             }
+            catch (UnauthorizedException ex)
+            {
+                return Unauthorized(new { Error = ex.Message });
+            }
             catch (Exception ex)
             {
                 return BadRequest(ex.Message);
@@ -89,6 +98,10 @@ namespace Accounting.Api.Controllers
 
                 var response = _mapper.Map<InvoiceResponse>(invoice);
                 return Ok(response);
+            }
+            catch (UnauthorizedException ex)
+            {
+                return Unauthorized(new { Error = ex.Message });
             }
             catch (Exception ex)
             {
@@ -186,6 +199,10 @@ namespace Accounting.Api.Controllers
                 await _invoiceManager.UpdateInvoiceAsync(command);
                 return Ok(new { Success = true });
             }
+            catch (UnauthorizedException ex)
+            {
+                return Unauthorized(new { Error = ex.Message });
+            }
             catch (ArgumentException ex)
             {
                 return NotFound(ex.Message);
@@ -203,6 +220,14 @@ namespace Accounting.Api.Controllers
             {
                 await _invoiceManager.DeleteInvoiceAsync(id);
                 return Ok(new { Success = true });
+            }
+            catch (UnauthorizedException ex)
+            {
+                return Unauthorized(new { Error = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(ex.Message);
             }
             catch (Exception ex)
             {

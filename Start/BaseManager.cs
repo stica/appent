@@ -1,6 +1,7 @@
 ﻿using Start.Common.Classes;
 using Start.Infrastructure;
 using Start.Infrastructure.Entites;
+using Start.Infrastructure.Exceptions;
 using System;
 
 namespace Start
@@ -28,6 +29,16 @@ namespace Start
         {
             _connectionString = appSettings.ConnectionString;
             _logger = Logger.Create(GetType().FullName);
+        }
+
+        protected int CurrentCompanyId =>
+            UserContext.Current?.CompanyId
+            ?? throw new UnauthorizedException("No authenticated user context.");
+
+        protected void ValidateCompanyAccess(int entityCompanyId)
+        {
+            if (UserContext.Current == null || UserContext.Current.CompanyId != entityCompanyId)
+                throw new UnauthorizedException("Access denied: resource belongs to a different company.");
         }
 
         /// <summary>
