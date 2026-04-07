@@ -5,6 +5,7 @@ using Accounting.Api.Contract.Requests;
 using Accounting.Api.Contract.Responses;
 using Accounting.Domain.Contract.Commands;
 using Start.Infrastructure;
+using Start.Infrastructure.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -42,6 +43,10 @@ namespace Accounting.Api.Controllers
                 var kufEntryId = await _kufManager.CreateKufEntryAsync(command);
                 return Ok(new { KufEntryId = kufEntryId });
             }
+            catch (UnauthorizedException ex)
+            {
+                return Unauthorized(new { Error = ex.Message });
+            }
             catch (ArgumentException ex)
             {
                 return NotFound(ex.Message);
@@ -60,6 +65,14 @@ namespace Accounting.Api.Controllers
                 var entries = await _kufManager.GetKufEntriesByInvoiceIdAsync(invoiceId);
                 var response = _mapper.Map<List<KufEntryResponse>>(entries);
                 return Ok(response);
+            }
+            catch (UnauthorizedException ex)
+            {
+                return Unauthorized(new { Error = ex.Message });
+            }
+            catch (ArgumentException ex)
+            {
+                return NotFound(ex.Message);
             }
             catch (Exception ex)
             {

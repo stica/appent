@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Start;
 using Start.Common.Classes;
+using Start.Infrastructure;
 using Start.Infrastructure.Entites;
 
 namespace Accounting.Domain.Managers
@@ -162,6 +163,10 @@ namespace Accounting.Domain.Managers
         {
             await ExecuteInTransactionAsync(async (ctx) =>
             {
+                var invoice = await ctx.GetAsync<Contract.Entities.Invoice>(invoiceId);
+                if (invoice == null)
+                    throw new ArgumentException($"Invoice with ID {invoiceId} not found");
+
                 // Delete line items first
                 await ctx.QueryAsync<Invoice>(
                     "DELETE FROM [accounting].[LineItem] WHERE InvoiceId = @InvoiceId",
@@ -247,8 +252,13 @@ namespace Accounting.Domain.Managers
             return await ExecuteWithResultAsync<(List<InvoiceView>, int)>(async (ctx) =>
             {
                 var offset = page * size;
-                var whereClause = "WHERE UserId = @UserId";
-                var parameters = new Dictionary<string, object> { { "UserId", userId } };
+                var companyId = UserContext.Current?.CompanyId ?? 0;
+                var whereClause = "WHERE CompanyId = @CompanyId AND UserId = @UserId";
+                var parameters = new Dictionary<string, object>
+                {
+                    { "CompanyId", companyId },
+                    { "UserId", userId }
+                };
 
                 if (!string.IsNullOrEmpty(status) && Enum.TryParse<InvoiceStatus>(status, true, out var statusEnum))
                 {

@@ -1,6 +1,7 @@
 ﻿using Dapper;
 using Dapper.Contrib.Extensions;
 using Start.Common.Interfaces;
+using Start.Infrastructure.Exceptions;
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
@@ -43,6 +44,7 @@ namespace Start.Infrastructure
 
             T entity = _dbConnection.QuerySingleOrDefault<T>($"SELECT * FROM {metaData.TableName} WHERE {metaData.Key.Name} = @Id", new { Id = id });
 
+            ValidateCompanyAccess(entity);
             return entity;
         }
 
@@ -67,6 +69,7 @@ namespace Start.Infrastructure
         public long Insert<T>(T entity) where T : class
         {
             CheckAuditInfoForInsert(entity);
+            SetCompanyId(entity);
             return _dbConnection.Insert(entity);
         }
 
@@ -165,11 +168,6 @@ namespace Start.Infrastructure
             }
         }
 
-        /// <summary>
-        /// Check if entity is a type of IAuditInfo, if it is set UpdatedAt.
-        /// </summary>
-        /// <typeparam name="T"></typeparam>
-        /// <param name="entity"></param>
         private void CheckAuditInfoForUpdate<T>(T entity)
             where T : class
         {
@@ -179,6 +177,21 @@ namespace Start.Infrastructure
             {
                 var auditable = entity as IAuditInfo;
                 auditable.UpdatedAt = DateTime.UtcNow;
+            }
+        }
+
+        private void SetCompanyId<T>(T entity) where T : class
+        {
+            if (entity is ICompanyScoped scoped && UserContext.Current != null)
+                scoped.CompanyId = UserContext.Current.CompanyId;
+        }
+
+        private void ValidateCompanyAccess<T>(T entity) where T : class
+        {
+            if (entity is ICompanyScoped scoped && UserContext.Current != null)
+            {
+                if (UserContext.Current.CompanyId != scoped.CompanyId)
+                    throw new UnauthorizedException("Access denied: resource belongs to a different company.");
             }
         }
 
