@@ -5,7 +5,7 @@ using Start.Common.Interfaces;
 namespace Accounting.Domain.Contract.Entities
 {
     [Table("[accounting].[Invoice]")]
-    public class Invoice : IAuditInfo
+    public class Invoice : IAuditInfo, ICompanyScoped
     {
         [Key]
         public int Id { get; set; }

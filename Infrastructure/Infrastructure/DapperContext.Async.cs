@@ -23,6 +23,7 @@ namespace Start.Infrastructure
 
             T entity = await _dbConnection.QuerySingleOrDefaultAsync<T>($"SELECT * FROM {metaData.TableName} WHERE {metaData.Key.Name} = @Id", new { Id = id });
 
+            ValidateCompanyAccess(entity);
             return entity;
         }
 
@@ -47,6 +48,7 @@ namespace Start.Infrastructure
         public async Task<long> InsertAsync<T>(T entity) where T : class
         {
             CheckAuditInfoForInsert(entity);
+            SetCompanyId(entity);
             var result = await _dbConnection.InsertAsync(entity);
             return result;
         }

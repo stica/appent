@@ -34,7 +34,6 @@ namespace Accounting.Domain.Managers
                 var invoice = new Contract.Entities.Invoice
                 {
                     UserId = command.UserId,
-                    CompanyId = CurrentCompanyId,
                     UploadId = command.UploadId,
                     SupplierJibPib = command.SupplierJibPib,
                     SupplierName = command.SupplierName,
@@ -105,8 +104,6 @@ namespace Accounting.Domain.Managers
                 if (invoice == null)
                     throw new ArgumentException($"Invoice with ID {command.Id} not found");
 
-                ValidateCompanyAccess(invoice.CompanyId);
-
                 // Update invoice
                 invoice.SupplierJibPib = command.SupplierJibPib;
                 invoice.SupplierName = command.SupplierName;
@@ -170,8 +167,6 @@ namespace Accounting.Domain.Managers
                 if (invoice == null)
                     throw new ArgumentException($"Invoice with ID {invoiceId} not found");
 
-                ValidateCompanyAccess(invoice.CompanyId);
-
                 // Delete line items first
                 await ctx.QueryAsync<Invoice>(
                     "DELETE FROM [accounting].[LineItem] WHERE InvoiceId = @InvoiceId",
@@ -190,8 +185,6 @@ namespace Accounting.Domain.Managers
                 var invoice = await ctx.GetAsync<Contract.Entities.Invoice>(invoiceId);
                 if (invoice == null)
                     return null;
-
-                ValidateCompanyAccess(invoice.CompanyId);
 
                 // Get line items
                 var lineItems = await ctx.QueryAsync<LineItem>(
@@ -259,10 +252,11 @@ namespace Accounting.Domain.Managers
             return await ExecuteWithResultAsync<(List<InvoiceView>, int)>(async (ctx) =>
             {
                 var offset = page * size;
+                var companyId = UserContext.Current?.CompanyId ?? 0;
                 var whereClause = "WHERE CompanyId = @CompanyId AND UserId = @UserId";
                 var parameters = new Dictionary<string, object>
                 {
-                    { "CompanyId", CurrentCompanyId },
+                    { "CompanyId", companyId },
                     { "UserId", userId }
                 };
 

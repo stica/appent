@@ -19,12 +19,10 @@ namespace Accounting.Domain.Managers
         {
             return await ExecuteInTransactionWithResultAsync<int>(async (ctx) =>
             {
-                // Verify invoice exists
+                // Verify invoice exists (GetAsync automatically validates CompanyId)
                 var invoice = await ctx.GetAsync<Contract.Entities.Invoice>(command.InvoiceId);
                 if (invoice == null)
                     throw new ArgumentException($"Invoice with ID {command.InvoiceId} not found");
-
-                ValidateCompanyAccess(invoice.CompanyId);
 
                 var kufEntry = new KufEntry
                 {
@@ -53,11 +51,10 @@ namespace Accounting.Domain.Managers
         {
             return await ExecuteWithResultAsync<List<KufEntryView>>(async (ctx) =>
             {
+                // GetAsync automatically validates CompanyId via ICompanyScoped
                 var invoice = await ctx.GetAsync<Contract.Entities.Invoice>(invoiceId);
                 if (invoice == null)
                     throw new ArgumentException($"Invoice with ID {invoiceId} not found");
-
-                ValidateCompanyAccess(invoice.CompanyId);
 
                 var query = "SELECT * FROM [accounting].[KufEntry] WHERE InvoiceId = @InvoiceId ORDER BY CreatedAt DESC";
                 var entries = await ctx.QueryAsync<KufEntry>(query, new { InvoiceId = invoiceId });
